@@ -19,11 +19,6 @@
             gtag('config', GA4_MEASUREMENT_ID);
         }
 
-        /**
-         * Safely dispatches GA4 analytics events when gtag is initialized.
-         * @param {string} eventName
-         * @param {Record<string, unknown>} [params]
-         */
         function trackPortfolioEvent(eventName, params = {}) {
             try {
                 if (typeof gtag === 'function' && GA4_MEASUREMENT_ID && GA4_MEASUREMENT_ID !== 'G-XXXXXXXXXX') {
@@ -84,6 +79,20 @@
                             500: '#8B5CF6',
                             600: '#7C3AED',
                         }
+                    },
+                    keyframes: {
+                        floatSlow: {
+                            '0%, 100%': { transform: 'translate3d(0, 0, 0) scale(1)' },
+                            '50%': { transform: 'translate3d(18px, -22px, 0) scale(1.05)' },
+                        },
+                        floatReverse: {
+                            '0%, 100%': { transform: 'translate3d(0, 0, 0) scale(1)' },
+                            '50%': { transform: 'translate3d(-20px, 18px, 0) scale(1.04)' },
+                        }
+                    },
+                    animation: {
+                        'float-slow': 'floatSlow 14s ease-in-out infinite',
+                        'float-reverse': 'floatReverse 18s ease-in-out infinite',
                     }
                 }
             }
@@ -97,7 +106,7 @@
         ::-webkit-scrollbar-thumb:hover { background: #06B6D4; }
 
         .glass-card {
-            background: rgba(9, 15, 28, 0.78);
+            background: linear-gradient(155deg, rgba(14, 23, 42, 0.84) 0%, rgba(9, 15, 28, 0.72) 100%);
             backdrop-filter: blur(18px);
             -webkit-backdrop-filter: blur(18px);
         }
@@ -107,33 +116,46 @@
         }
         .hover-lift:hover {
             transform: translateY(-4px);
-            box-shadow: 0 24px 48px -16px rgba(6, 182, 212, 0.18);
+            box-shadow: 0 24px 48px -16px rgba(6, 182, 212, 0.22);
         }
 
         .grid-overlay {
-            background-image: linear-gradient(to right, rgba(30, 41, 59, 0.25) 1px, transparent 1px),
-                              linear-gradient(to bottom, rgba(30, 41, 59, 0.25) 1px, transparent 1px);
-            background-size: 56px 56px;
+            background-image:
+                radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.14) 1px, transparent 0),
+                linear-gradient(to right, rgba(30, 41, 59, 0.22) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(30, 41, 59, 0.22) 1px, transparent 1px);
+            background-size: 28px 28px, 64px 64px, 64px 64px;
+            mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 55%, transparent 100%);
+            -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 55%, transparent 100%);
+        }
+
+        .noise-layer {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
         }
     </style>
 </head>
 <body class="bg-obsidian-950 text-slate-200 font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden">
 
-    <!-- Subtle Animated Grid & Glow Background -->
+    <!-- Scroll Progress Indicator -->
+    <div class="fixed top-0 left-0 right-0 h-[2px] z-[60] bg-transparent pointer-events-none">
+        <div id="scroll-progress" class="h-full w-0 bg-gradient-to-r from-cyan-400 via-emerald-400 to-violet-400 transition-[width] duration-75"></div>
+    </div>
+
+    <!-- Layered Atmospheric Background (Aurora Glows + Dot/Grid Texture + Subtle Grain + Particles) -->
     <div class="fixed inset-0 pointer-events-none -z-10 grid-overlay"></div>
-    <canvas id="bg-canvas" class="fixed inset-0 pointer-events-none -z-10 opacity-70"></canvas>
+    <canvas id="bg-canvas" class="fixed inset-0 pointer-events-none -z-10 opacity-75"></canvas>
+    <div class="fixed inset-0 pointer-events-none noise-layer -z-10"></div>
     <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
-        <div class="absolute -top-48 left-1/4 w-[38rem] h-[38rem] bg-cyan-500/10 rounded-full blur-3xl"></div>
-        <div class="absolute top-1/3 -right-32 w-[34rem] h-[34rem] bg-violet-500/10 rounded-full blur-3xl"></div>
-        <div class="absolute -bottom-48 left-12 w-[36rem] h-[36rem] bg-emerald-500/10 rounded-full blur-3xl"></div>
-        <div class="absolute bottom-1/4 right-1/4 w-[28rem] h-[28rem] bg-amber-500/5 rounded-full blur-3xl"></div>
+        <div class="absolute -top-48 left-[18%] w-[40rem] h-[40rem] bg-cyan-500/12 rounded-full blur-3xl animate-float-slow"></div>
+        <div class="absolute top-1/4 -right-32 w-[36rem] h-[36rem] bg-violet-500/12 rounded-full blur-3xl animate-float-reverse"></div>
+        <div class="absolute -bottom-48 left-10 w-[38rem] h-[38rem] bg-emerald-500/11 rounded-full blur-3xl animate-float-slow"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-[30rem] h-[30rem] bg-amber-500/8 rounded-full blur-3xl animate-float-reverse"></div>
     </div>
 
     <!-- 1. STICKY EXECUTIVE HEADER -->
     <header class="sticky top-0 z-50 glass-card border-b border-slate-800/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16 sm:h-20 gap-4">
-                <!-- Brand Logo & Studio Badge -->
                 <a href="#" class="flex items-center gap-3 group shrink-0">
                     <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-cyan-400 via-emerald-400 to-violet-500 p-[1.5px] shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform">
                         <div class="w-full h-full rounded-[10px] bg-obsidian-950 flex items-center justify-center font-display font-extrabold text-sm sm:text-base text-white tracking-tight">
@@ -150,17 +172,15 @@
                     </div>
                 </a>
 
-                <!-- Desktop Navigation -->
                 <nav class="hidden xl:flex items-center gap-6 text-xs font-semibold text-slate-300">
                     <a href="#idea-to-empire" class="hover:text-cyan-400 transition-colors">Architecture</a>
-                    <a href="#services" class="hover:text-emerald-400 transition-colors">Systems &amp; Apps</a>
                     <a href="#blueprint" class="hover:text-amber-400 transition-colors">Business Systems</a>
+                    <a href="#services" class="hover:text-emerald-400 transition-colors">Systems &amp; Apps</a>
                     <a href="#services" onclick="applyQuickFilter('ai')" class="hover:text-violet-400 transition-colors">AI &amp; Agents</a>
                     <a href="#live-proof" class="hover:text-cyan-400 transition-colors">Live Proof</a>
                     <a href="#configurator" class="hover:text-emerald-400 transition-colors">Start Project</a>
                 </nav>
 
-                <!-- Verified Profiles, WhatsApp & Email CTAs & Mobile Toggle -->
                 <div class="flex items-center gap-2">
                     <a href="https://www.linkedin.com/in/malik-waheed-aba4a82a3/" target="_blank" rel="noopener" aria-label="LinkedIn Profile" title="LinkedIn Profile"
                         class="hidden md:inline-flex items-center justify-center w-9 h-9 rounded-xl bg-obsidian-900 hover:bg-obsidian-850 border border-slate-800 hover:border-cyan-400/50 text-slate-300 hover:text-cyan-400 transition-all">
@@ -190,8 +210,8 @@
         <!-- Mobile Drawer -->
         <div id="mobile-menu" class="hidden xl:hidden bg-obsidian-900 border-b border-slate-800 px-4 pt-3 pb-5 space-y-1.5">
             <a href="#idea-to-empire" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-obsidian-800 hover:text-cyan-400">Architecture</a>
-            <a href="#services" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-obsidian-800 hover:text-emerald-400">Systems &amp; Apps</a>
             <a href="#blueprint" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-obsidian-800 hover:text-amber-400">Business Systems</a>
+            <a href="#services" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-obsidian-800 hover:text-emerald-400">Systems &amp; Apps</a>
             <a href="#services" onclick="applyQuickFilter('ai')" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-obsidian-800 hover:text-violet-400">AI &amp; Agents</a>
             <a href="#live-proof" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-obsidian-800 hover:text-cyan-400">Live Proof</a>
             <a href="#configurator" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-obsidian-800 hover:text-emerald-400">Start Project</a>
@@ -211,7 +231,7 @@
     </header>
 
     <main>
-        <!-- 2. HERO SECTION: AI SYSTEMS & SOFTWARE ARCHITECTURE -->
+        <!-- 2. HERO SECTION -->
         <section id="idea-to-empire" class="relative pt-14 pb-20 sm:pt-24 sm:pb-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
             <div class="max-w-4xl mx-auto text-center mb-14">
                 <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-obsidian-900/90 border border-cyan-500/35 text-xs font-mono text-cyan-400 mb-6 shadow-inner">
@@ -230,7 +250,6 @@
                     Engineered from first principles: <strong class="text-white">custom web, mobile &amp; desktop software</strong>, <strong class="text-violet-300">LLM/RAG pipelines &amp; autonomous agents</strong>, <strong class="text-amber-300">operational ERP &amp; workflow engines</strong>, and <strong class="text-emerald-400">100% source-code &amp; IP ownership</strong> with zero recurring SaaS lock-in.
                 </p>
 
-                <!-- Direct WhatsApp, Email & Verified Profile Pills -->
                 <div class="flex flex-wrap items-center justify-center gap-3 text-xs font-mono mb-8">
                     <a href="https://wa.me/923005350786" target="_blank" rel="noopener" onclick="trackPortfolioEvent('hero_whatsapp_click')"
                         class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-obsidian-900 border border-emerald-500/35 text-emerald-300 hover:border-emerald-400 transition-colors">
@@ -259,7 +278,7 @@
                 </div>
             </div>
 
-            <!-- Interactive 4-Stage "Architecture-to-Production Pipeline" Visualizer -->
+            <!-- Interactive 4-Stage Pipeline Visualizer -->
             <div class="p-6 sm:p-8 rounded-3xl glass-card border border-slate-800/90 shadow-2xl">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 mb-6 border-b border-slate-800/80">
                     <span class="text-xs font-mono uppercase tracking-widest text-cyan-400 flex items-center gap-2">
@@ -271,7 +290,6 @@
                     </span>
                 </div>
 
-                <!-- 4 Pipeline Stage Buttons -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                     <button type="button" onclick="selectPipelineStage(0)" id="stage-btn-0"
                         class="pipeline-btn text-left p-4 rounded-2xl bg-obsidian-850 border-2 border-cyan-400 transition-all">
@@ -310,7 +328,6 @@
                     </button>
                 </div>
 
-                <!-- Dynamic Stage Detail Box -->
                 <div class="p-5 sm:p-6 rounded-2xl bg-obsidian-950/90 border border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                     <div>
                         <h3 id="pipeline-detail-title" class="font-display text-lg sm:text-xl font-bold text-white mb-2">
@@ -346,7 +363,6 @@
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- Pillar 1 -->
                     <div class="p-6 rounded-2xl bg-obsidian-950/90 border border-slate-800 hover:border-amber-400/50 transition-colors">
                         <div class="w-11 h-11 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center mb-4">
                             <i data-lucide="bot" class="w-6 h-6"></i>
@@ -359,7 +375,6 @@
                         </p>
                     </div>
 
-                    <!-- Pillar 2 -->
                     <div class="p-6 rounded-2xl bg-obsidian-950/90 border border-slate-800 hover:border-emerald-400/50 transition-colors">
                         <div class="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-4">
                             <i data-lucide="calculator" class="w-6 h-6"></i>
@@ -372,7 +387,6 @@
                         </p>
                     </div>
 
-                    <!-- Pillar 3 -->
                     <div class="p-6 rounded-2xl bg-obsidian-950/90 border border-slate-800 hover:border-cyan-400/50 transition-colors">
                         <div class="w-11 h-11 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center mb-4">
                             <i data-lucide="workflow" class="w-6 h-6"></i>
@@ -385,7 +399,6 @@
                         </p>
                     </div>
 
-                    <!-- Pillar 4 -->
                     <div class="p-6 rounded-2xl bg-obsidian-950/90 border border-slate-800 hover:border-violet-400/50 transition-colors">
                         <div class="w-11 h-11 rounded-xl bg-violet-500/10 text-violet-400 flex items-center justify-center mb-4">
                             <i data-lucide="activity" class="w-6 h-6"></i>
@@ -401,7 +414,7 @@
             </div>
         </section>
 
-        <!-- 4. COMPREHENSIVE MULTI-DOMAIN SERVICE MATRIX (12 FILTERABLE CARDS) -->
+        <!-- 4. 12 FILTERABLE CAPABILITIES -->
         <section id="services" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-slate-800/70">
             <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-6">
                 <div>
@@ -410,7 +423,6 @@
                     <p class="text-sm text-slate-400 mt-2">Filter by domain, click any card to inspect architecture deliverables, or add capabilities directly to your project brief.</p>
                 </div>
 
-                <!-- Category Filter Pills -->
                 <div id="filter-bar" class="flex flex-wrap gap-2">
                     <button type="button" data-filter="all" class="filter-pill px-4 py-2 rounded-xl text-xs font-mono font-bold bg-gradient-to-r from-cyan-500 to-emerald-500 text-obsidian-950 transition-all">
                         All Capabilities (12)
@@ -433,520 +445,129 @@
                 </div>
             </div>
 
-            <!-- 12 Cards Grid -->
-            <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
-
-                <!-- Card 0 -->
-                <article data-cat="software" onclick="openCapabilityModal(0)" class="service-card cursor-pointer p-6 sm:p-7 rounded-3xl glass-card border border-slate-800 hover:border-cyan-400/60 hover-lift flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-5">
-                            <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center text-cyan-400">
-                                <i data-lucide="smartphone" class="w-6 h-6"></i>
-                            </div>
-                            <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-obsidian-950 text-cyan-400 border border-slate-800">01 / MOBILE &amp; PWA</span>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-3">
-                            Custom Mobile Apps (Android &amp; iOS) &amp; Progressive Web Apps (PWAs)
-                        </h3>
-                        <p class="text-sm text-slate-400 leading-relaxed mb-5">
-                            Production mobile applications, field/dispatch apps, offline-capable PWAs, and client portals—delivered with 100% source code and store deployment readiness.
-                        </p>
-                    </div>
-                    <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between gap-2" onclick="event.stopPropagation()">
-                        <button type="button" onclick="openCapabilityModal(0)" class="text-xs font-mono text-cyan-400 hover:text-cyan-300">
-                            View Specs &rarr;
-                        </button>
-                        <button type="button" onclick="toggleCapabilityInBrief('Custom Mobile Apps (Android & iOS) & Progressive Web Apps')" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 py-1.5 px-3 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 transition-colors">
-                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-                            <span>Add to Brief</span>
-                        </button>
-                    </div>
-                </article>
-
-                <!-- Card 1 -->
-                <article data-cat="software" onclick="openCapabilityModal(1)" class="service-card cursor-pointer p-6 sm:p-7 rounded-3xl glass-card border border-slate-800 hover:border-cyan-400/60 hover-lift flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-5">
-                            <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center text-cyan-400">
-                                <i data-lucide="globe" class="w-6 h-6"></i>
-                            </div>
-                            <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-obsidian-950 text-cyan-400 border border-slate-800">02 / WEB &amp; SAAS</span>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-3">
-                            Web Platforms, SaaS Portals, Marketplaces &amp; E-Commerce Systems
-                        </h3>
-                        <p class="text-sm text-slate-400 leading-relaxed mb-5">
-                            Multi-tenant SaaS architectures, custom storefronts, role-based admin panels, payment gateways, and high-throughput web apps built for speed and security.
-                        </p>
-                    </div>
-                    <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between gap-2" onclick="event.stopPropagation()">
-                        <button type="button" onclick="openCapabilityModal(1)" class="text-xs font-mono text-cyan-400 hover:text-cyan-300">
-                            View Specs &rarr;
-                        </button>
-                        <button type="button" onclick="toggleCapabilityInBrief('Web Platforms, SaaS Portals, Marketplaces & E-Commerce Systems')" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 py-1.5 px-3 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 transition-colors">
-                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-                            <span>Add to Brief</span>
-                        </button>
-                    </div>
-                </article>
-
-                <!-- Card 2 -->
-                <article data-cat="software" onclick="openCapabilityModal(2)" class="service-card cursor-pointer p-6 sm:p-7 rounded-3xl glass-card border border-slate-800 hover:border-cyan-400/60 hover-lift flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-5">
-                            <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center text-cyan-400">
-                                <i data-lucide="monitor" class="w-6 h-6"></i>
-                            </div>
-                            <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-obsidian-950 text-cyan-400 border border-slate-800">03 / DESKTOP &amp; LOCAL</span>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-3">
-                            Native Desktop Applications (Windows, macOS &amp; Linux) &amp; Local Engines
-                        </h3>
-                        <p class="text-sm text-slate-400 leading-relaxed mb-5">
-                            Fast local/LAN desktop software, hardware/device bridges, automated file processors, and zero-latency workstation tools with local SQLite/PostgreSQL storage.
-                        </p>
-                    </div>
-                    <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between gap-2" onclick="event.stopPropagation()">
-                        <button type="button" onclick="openCapabilityModal(2)" class="text-xs font-mono text-cyan-400 hover:text-cyan-300">
-                            View Specs &rarr;
-                        </button>
-                        <button type="button" onclick="toggleCapabilityInBrief('Native Desktop Applications & Local Engines')" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 py-1.5 px-3 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 transition-colors">
-                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-                            <span>Add to Brief</span>
-                        </button>
-                    </div>
-                </article>
-
-                <!-- Card 3 -->
-                <article data-cat="ecosystem" onclick="openCapabilityModal(3)" class="service-card cursor-pointer p-6 sm:p-7 rounded-3xl glass-card border border-slate-800 hover:border-amber-400/60 hover-lift flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-5">
-                            <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400">
-                                <i data-lucide="building-2" class="w-6 h-6"></i>
-                            </div>
-                            <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-obsidian-950 text-amber-400 border border-slate-800">04 / ERP &amp; POS</span>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-3">
-                            Custom ERP, Inventory, POS &amp; Automated Billing/Ledger Systems
-                        </h3>
-                        <p class="text-sm text-slate-400 leading-relaxed mb-5">
-                            End-to-end stock tracking, multi-branch POS, automated invoices/quotes, purchase orders, and ledger accounting tailored to real operational rules.
-                        </p>
-                    </div>
-                    <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between gap-2" onclick="event.stopPropagation()">
-                        <button type="button" onclick="openCapabilityModal(3)" class="text-xs font-mono text-amber-400 hover:text-amber-300">
-                            View Specs &rarr;
-                        </button>
-                        <button type="button" onclick="toggleCapabilityInBrief('Custom ERP, Inventory, POS & Automated Billing Systems')" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 py-1.5 px-3 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 transition-colors">
-                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-                            <span>Add to Brief</span>
-                        </button>
-                    </div>
-                </article>
-
-                <!-- Card 4 -->
-                <article data-cat="ecosystem" onclick="openCapabilityModal(4)" class="service-card cursor-pointer p-6 sm:p-7 rounded-3xl glass-card border border-slate-800 hover:border-amber-400/60 hover-lift flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-5">
-                            <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400">
-                                <i data-lucide="users" class="w-6 h-6"></i>
-                            </div>
-                            <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-obsidian-950 text-amber-400 border border-slate-800">05 / CRM &amp; OPS</span>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-3">
-                            CRM Pipelines, Booking Engines, Dispatch &amp; Staff Portals
-                        </h3>
-                        <p class="text-sm text-slate-400 leading-relaxed mb-5">
-                            Automated lead routing, appointment scheduling, SLA tracking, field dispatch, and role-based team portals with complete audit trails.
-                        </p>
-                    </div>
-                    <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between gap-2" onclick="event.stopPropagation()">
-                        <button type="button" onclick="openCapabilityModal(4)" class="text-xs font-mono text-amber-400 hover:text-amber-300">
-                            View Specs &rarr;
-                        </button>
-                        <button type="button" onclick="toggleCapabilityInBrief('CRM Pipelines, Booking Engines & Staff Portals')" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 py-1.5 px-3 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 transition-colors">
-                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-                            <span>Add to Brief</span>
-                        </button>
-                    </div>
-                </article>
-
-                <!-- Card 5 -->
-                <article data-cat="ai" onclick="openCapabilityModal(5)" class="service-card cursor-pointer p-6 sm:p-7 rounded-3xl glass-card border border-slate-800 hover:border-violet-400/60 hover-lift flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-5">
-                            <div class="w-12 h-12 rounded-2xl bg-violet-500/10 border border-violet-500/25 flex items-center justify-center text-violet-400">
-                                <i data-lucide="bot" class="w-6 h-6"></i>
-                            </div>
-                            <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-obsidian-950 text-violet-400 border border-slate-800">06 / AI AGENTS</span>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-3">
-                            Autonomous AI Agents, Tool Calling &amp; Multi-Step Workflows
-                        </h3>
-                        <p class="text-sm text-slate-400 leading-relaxed mb-5">
-                            Task-executing AI agents with function/tool calling, human-in-the-loop approvals, memory stores, and deterministic verification across internal tools.
-                        </p>
-                    </div>
-                    <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between gap-2" onclick="event.stopPropagation()">
-                        <button type="button" onclick="openCapabilityModal(5)" class="text-xs font-mono text-violet-400 hover:text-violet-300">
-                            View Specs &rarr;
-                        </button>
-                        <button type="button" onclick="toggleCapabilityInBrief('Autonomous AI Agents & Multi-Step Workflows')" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 py-1.5 px-3 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 transition-colors">
-                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-                            <span>Add to Brief</span>
-                        </button>
-                    </div>
-                </article>
-
-                <!-- Card 6 -->
-                <article data-cat="ai" onclick="openCapabilityModal(6)" class="service-card cursor-pointer p-6 sm:p-7 rounded-3xl glass-card border border-slate-800 hover:border-violet-400/60 hover-lift flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-5">
-                            <div class="w-12 h-12 rounded-2xl bg-violet-500/10 border border-violet-500/25 flex items-center justify-center text-violet-400">
-                                <i data-lucide="database-zap" class="w-6 h-6"></i>
-                            </div>
-                            <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-obsidian-950 text-violet-400 border border-slate-800">07 / RAG &amp; COPILOTS</span>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-3">
-                            Enterprise RAG Knowledge Bases, Document AI &amp; Domain Copilots
-                        </h3>
-                        <p class="text-sm text-slate-400 leading-relaxed mb-5">
-                            Hybrid vector + keyword search, citation-backed Q&amp;A, PDF/invoice/contract parsing, and private knowledge assistants grounded in your proprietary data.
-                        </p>
-                    </div>
-                    <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between gap-2" onclick="event.stopPropagation()">
-                        <button type="button" onclick="openCapabilityModal(6)" class="text-xs font-mono text-violet-400 hover:text-violet-300">
-                            View Specs &rarr;
-                        </button>
-                        <button type="button" onclick="toggleCapabilityInBrief('Enterprise RAG Knowledge Bases & Document AI')" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 py-1.5 px-3 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 transition-colors">
-                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-                            <span>Add to Brief</span>
-                        </button>
-                    </div>
-                </article>
-
-                <!-- Card 7 -->
-                <article data-cat="ai" onclick="openCapabilityModal(7)" class="service-card cursor-pointer p-6 sm:p-7 rounded-3xl glass-card border border-slate-800 hover:border-violet-400/60 hover-lift flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-5">
-                            <div class="w-12 h-12 rounded-2xl bg-violet-500/10 border border-violet-500/25 flex items-center justify-center text-violet-400">
-                                <i data-lucide="webhook" class="w-6 h-6"></i>
-                            </div>
-                            <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-obsidian-950 text-violet-400 border border-slate-800">08 / APIS &amp; AUTOMATION</span>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-3">
-                            Custom APIs, Webhook Orchestration &amp; WhatsApp/Messaging Automation
-                        </h3>
-                        <p class="text-sm text-slate-400 leading-relaxed mb-5">
-                            REST/GraphQL microservices, event queues, scheduled pipelines, and automated WhatsApp/CRM/ERP integrations that connect disconnected systems reliably.
-                        </p>
-                    </div>
-                    <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between gap-2" onclick="event.stopPropagation()">
-                        <button type="button" onclick="openCapabilityModal(7)" class="text-xs font-mono text-violet-400 hover:text-violet-300">
-                            View Specs &rarr;
-                        </button>
-                        <button type="button" onclick="toggleCapabilityInBrief('Custom APIs, Webhook Orchestration & Messaging Automation')" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 py-1.5 px-3 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 transition-colors">
-                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-                            <span>Add to Brief</span>
-                        </button>
-                    </div>
-                </article>
-
-                <!-- Card 8 -->
-                <article data-cat="trading" onclick="openCapabilityModal(8)" class="service-card cursor-pointer p-6 sm:p-7 rounded-3xl glass-card border border-slate-800 hover:border-emerald-400/60 hover-lift flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-5">
-                            <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
-                                <i data-lucide="candlestick-chart" class="w-6 h-6"></i>
-                            </div>
-                            <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-obsidian-950 text-emerald-400 border border-slate-800">09 / MQL5 &amp; ALGO</span>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-3">
-                            Algorithmic Trading Systems, MQL5/MT5 Expert Advisors &amp; Risk Engines
-                        </h3>
-                        <p class="text-sm text-slate-400 leading-relaxed mb-5">
-                            Custom MQL5/MT5 EAs, multi-timeframe indicators, Python execution/backtesting pipelines, dynamic position sizing, and drawdown guardrails.
-                        </p>
-                    </div>
-                    <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between gap-2" onclick="event.stopPropagation()">
-                        <button type="button" onclick="openCapabilityModal(8)" class="text-xs font-mono text-emerald-400 hover:text-emerald-300">
-                            View Specs &rarr;
-                        </button>
-                        <button type="button" onclick="toggleCapabilityInBrief('Algorithmic Trading Systems & MQL5/MT5 Expert Advisors')" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 py-1.5 px-3 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 transition-colors">
-                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-                            <span>Add to Brief</span>
-                        </button>
-                    </div>
-                </article>
-
-                <!-- Card 9 -->
-                <article data-cat="trading" onclick="openCapabilityModal(9)" class="service-card cursor-pointer p-6 sm:p-7 rounded-3xl glass-card border border-slate-800 hover:border-emerald-400/60 hover-lift flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-5">
-                            <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
-                                <i data-lucide="line-chart" class="w-6 h-6"></i>
-                            </div>
-                            <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-obsidian-950 text-emerald-400 border border-slate-800">10 / QUANT &amp; FINTECH</span>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-3">
-                            Market Data Pipelines, Strategy Backtesters &amp; FinTech Automation
-                        </h3>
-                        <p class="text-sm text-slate-400 leading-relaxed mb-5">
-                            Tick/bar ingestion, walk-forward simulation, alert &amp; signal bridges, reconciliation engines, and automated financial reporting workflows.
-                        </p>
-                    </div>
-                    <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between gap-2" onclick="event.stopPropagation()">
-                        <button type="button" onclick="openCapabilityModal(9)" class="text-xs font-mono text-emerald-400 hover:text-emerald-300">
-                            View Specs &rarr;
-                        </button>
-                        <button type="button" onclick="toggleCapabilityInBrief('Market Data Pipelines, Backtesters & FinTech Automation')" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 py-1.5 px-3 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 transition-colors">
-                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-                            <span>Add to Brief</span>
-                        </button>
-                    </div>
-                </article>
-
-                <!-- Card 10 -->
-                <article data-cat="growth" onclick="openCapabilityModal(10)" class="service-card cursor-pointer p-6 sm:p-7 rounded-3xl glass-card border border-slate-800 hover:border-cyan-400/60 hover-lift flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-5">
-                            <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center text-cyan-400">
-                                <i data-lucide="server" class="w-6 h-6"></i>
-                            </div>
-                            <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-obsidian-950 text-cyan-400 border border-slate-800">11 / INFRA &amp; DATA</span>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-3">
-                            Cloud Deployment, Docker/VPS Ops, Scrapers &amp; Data ETL Pipelines
-                        </h3>
-                        <p class="text-sm text-slate-400 leading-relaxed mb-5">
-                            Containerized deployments, CI/CD pipelines, resilient web scrapers, data normalization, and automated backups on your own cloud or VPS.
-                        </p>
-                    </div>
-                    <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between gap-2" onclick="event.stopPropagation()">
-                        <button type="button" onclick="openCapabilityModal(10)" class="text-xs font-mono text-cyan-400 hover:text-cyan-300">
-                            View Specs &rarr;
-                        </button>
-                        <button type="button" onclick="toggleCapabilityInBrief('Cloud Deployment, VPS Ops, Scrapers & Data ETL Pipelines')" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 py-1.5 px-3 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 transition-colors">
-                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-                            <span>Add to Brief</span>
-                        </button>
-                    </div>
-                </article>
-
-                <!-- Card 11 -->
-                <article data-cat="growth" onclick="openCapabilityModal(11)" class="service-card cursor-pointer p-6 sm:p-7 rounded-3xl glass-card border border-slate-800 hover:border-cyan-400/60 hover-lift flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-5">
-                            <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center text-cyan-400">
-                                <i data-lucide="sparkles" class="w-6 h-6"></i>
-                            </div>
-                            <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-obsidian-950 text-cyan-400 border border-slate-800">12 / GROWTH &amp; AI OPS</span>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-3">
-                            Automated Content/Asset Pipelines, Conversion Funnels &amp; AI Audits
-                        </h3>
-                        <p class="text-sm text-slate-400 leading-relaxed mb-5">
-                            Programmatic asset generation, lead-capture &amp; follow-up automation, technical SEO/performance engineering, and legacy system modernization.
-                        </p>
-                    </div>
-                    <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between gap-2" onclick="event.stopPropagation()">
-                        <button type="button" onclick="openCapabilityModal(11)" class="text-xs font-mono text-cyan-400 hover:text-cyan-300">
-                            View Specs &rarr;
-                        </button>
-                        <button type="button" onclick="toggleCapabilityInBrief('Automated Content Pipelines, Funnels & AI Audits')" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 py-1.5 px-3 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 transition-colors">
-                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-                            <span>Add to Brief</span>
-                        </button>
-                    </div>
-                </article>
-
-            </div>
+            <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7"></div>
         </section>
 
-        <!-- 5. LIVE PROOF & VERIFIED ECOSYSTEM SHOWCASE -->
+        <!-- 5. LIVE PROOF & ARCHITECTURE GUARANTEES -->
         <section id="live-proof" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-slate-800/70">
-            <div class="max-w-3xl mb-12">
-                <span class="text-xs font-mono uppercase tracking-widest text-emerald-400 font-semibold">Verified Track Record &amp; Live Systems</span>
-                <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2 mb-3">
-                    Production Engineering Across Software, AI &amp; Algorithmic Systems
-                </h2>
-                <p class="text-sm sm:text-base text-slate-400">
-                    Inspect live engineering profiles, architectural patterns, and deployed system modules built for real-world reliability.
-                </p>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Proof 1 -->
-                <div class="p-6 sm:p-7 rounded-3xl glass-card border border-slate-800 hover:border-cyan-400/50 transition-all flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="text-xs font-mono px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/25">
-                                AI &amp; WORKFLOW AUTOMATION
-                            </span>
-                            <i data-lucide="cpu" class="w-5 h-5 text-cyan-400"></i>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-2">
-                            Agentic Pipelines, RAG &amp; API Orchestration
-                        </h3>
-                        <p class="text-sm text-slate-400 leading-relaxed mb-4">
-                            Custom LLM integrations, retrieval pipelines over structured and unstructured business data, webhook automation, and CRM/ERP synchronization with deterministic schema validation.
-                        </p>
-                    </div>
-                    <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono">
-                        <span class="text-slate-300">LinkedIn Profile</span>
-                        <a href="https://www.linkedin.com/in/malik-waheed-aba4a82a3/" target="_blank" rel="noopener" class="text-cyan-400 hover:text-cyan-300">
-                            View Profile &rarr;
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <div class="lg:col-span-5">
+                    <span class="text-xs font-mono uppercase tracking-widest text-emerald-400 font-semibold">Engineering Standards &amp; Proof</span>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2 mb-4">
+                        Built for Longevity, Auditability &amp; Real Ownership
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-300 leading-relaxed mb-6">
+                        No black-box templates or endless subscription traps. Every system is delivered cleanly documented with full source control, environment configurations, and direct engineering handoff.
+                    </p>
+                    <div class="flex flex-wrap gap-3">
+                        <a href="https://www.linkedin.com/in/malik-waheed-aba4a82a3/" target="_blank" rel="noopener"
+                            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-obsidian-900 border border-slate-800 hover:border-cyan-400/60 text-xs font-semibold text-white transition-all">
+                            <i data-lucide="linkedin" class="w-4 h-4 text-cyan-400"></i>
+                            <span>Verify on LinkedIn</span>
+                        </a>
+                        <a href="https://www.mql5.com/en/users/malikwaheed888888" target="_blank" rel="noopener"
+                            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-obsidian-900 border border-slate-800 hover:border-amber-400/60 text-xs font-semibold text-white transition-all">
+                            <i data-lucide="candlestick-chart" class="w-4 h-4 text-amber-400"></i>
+                            <span>MQL5 Trading Systems</span>
                         </a>
                     </div>
                 </div>
 
-                <!-- Proof 2 -->
-                <div class="p-6 sm:p-7 rounded-3xl glass-card border border-slate-800 hover:border-amber-400/50 transition-all flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="text-xs font-mono px-3 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/25">
-                                ALGORITHMIC TRADING (MQL5 / MT5)
-                            </span>
-                            <i data-lucide="candlestick-chart" class="w-5 h-5 text-amber-400"></i>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-2">
-                            Expert Advisors, Custom Indicators &amp; Risk Controls
-                        </h3>
-                        <p class="text-sm text-slate-400 leading-relaxed mb-4">
-                            Event-driven MQL5/MetaTrader automation, order/position management logic, drawdown &amp; exposure limits, and multi-symbol signal execution engineered for clean state handling.
-                        </p>
+                <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="p-5 rounded-2xl glass-card border border-slate-800">
+                        <div class="font-mono text-2xl font-bold text-emerald-400 mb-1">100% IP</div>
+                        <div class="font-display font-bold text-white text-sm mb-1">Full Source &amp; Repo Handover</div>
+                        <p class="text-xs text-slate-400 leading-relaxed">Complete repositories, deployment scripts, and architecture documentation belong to your business from day one.</p>
                     </div>
-                    <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono">
-                        <span class="text-slate-300">@malikwaheed888888</span>
-                        <a href="https://www.mql5.com/en/users/malikwaheed888888" target="_blank" rel="noopener" class="text-amber-400 hover:text-amber-300">
-                            Verify on MQL5 &rarr;
-                        </a>
+                    <div class="p-5 rounded-2xl glass-card border border-slate-800">
+                        <div class="font-mono text-2xl font-bold text-cyan-400 mb-1">0 Rent</div>
+                        <div class="font-display font-bold text-white text-sm mb-1">Zero Mandatory SaaS Tax</div>
+                        <p class="text-xs text-slate-400 leading-relaxed">Host on your own cloud or VPS and control your AI model endpoints, databases, and webhook queues.</p>
                     </div>
-                </div>
-
-                <!-- Proof 3 -->
-                <div class="p-6 sm:p-7 rounded-3xl glass-card border border-slate-800 hover:border-emerald-400/50 transition-all flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="text-xs font-mono px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
-                                FULL-STACK &amp; 100% IP HANDOVER
-                            </span>
-                            <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-2">
-                            Web, Mobile, Desktop &amp; Custom ERP Systems
-                        </h3>
-                        <p class="text-sm text-slate-400 leading-relaxed mb-4">
-                            Complete source repositories, database schemas, deployment scripts, and technical documentation handed over directly to your team—no per-seat SaaS rent or vendor lock-in.
-                        </p>
+                    <div class="p-5 rounded-2xl glass-card border border-slate-800">
+                        <div class="font-mono text-2xl font-bold text-violet-400 mb-1">RAG + Tools</div>
+                        <div class="font-display font-bold text-white text-sm mb-1">Grounded, Actionable AI</div>
+                        <p class="text-xs text-slate-400 leading-relaxed">Strict schema validation, retrieval citations, and human-in-the-loop controls where accuracy is critical.</p>
                     </div>
-                    <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono">
-                        <span class="text-emerald-400">Source Code + Full IP</span>
-                        <a href="#configurator" class="text-emerald-400 hover:text-emerald-300">
-                            Configure Build &rarr;
-                        </a>
+                    <div class="p-5 rounded-2xl glass-card border border-slate-800">
+                        <div class="font-mono text-2xl font-bold text-amber-400 mb-1">End-to-End</div>
+                        <div class="font-display font-bold text-white text-sm mb-1">Spec to Production Launch</div>
+                        <p class="text-xs text-slate-400 leading-relaxed">From database schemas and APIs to mobile/web/desktop interfaces and live monitoring.</p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- 6. INTERACTIVE PROJECT SCOPE & BRIEF CONFIGURATOR -->
+        <!-- 6. INTERACTIVE PROJECT BRIEF CONFIGURATOR -->
         <section id="configurator" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-slate-800/70">
-            <div class="p-6 sm:p-10 lg:p-12 rounded-3xl glass-card border border-slate-800 shadow-2xl">
-                <div class="max-w-3xl mb-8">
-                    <span class="text-xs font-mono uppercase tracking-widest text-emerald-400 font-semibold">Interactive Project Scope Builder</span>
-                    <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2 mb-3">
-                        Build Your Custom Software, AI &amp; Automation Brief
-                    </h2>
-                    <p class="text-sm text-slate-400">
-                        Select your system type, AI &amp; automation modules, and ownership requirements, then send directly via WhatsApp or Email.
-                    </p>
-                </div>
-
+            <div class="p-6 sm:p-10 rounded-3xl glass-card border border-emerald-500/30 shadow-2xl">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                    <!-- Left Controls -->
-                    <div class="lg:col-span-7 space-y-6">
-                        <div>
-                            <label class="block text-xs font-mono uppercase tracking-wider text-cyan-400 mb-2.5">
-                                1. Primary System / Product Type
-                            </label>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="project-type-options">
-                                <button type="button" data-type="AI Agent / RAG / Automation Pipeline" onclick="setProjectType(this)"
-                                    class="proj-type-btn text-left px-4 py-3 rounded-xl bg-obsidian-850 border-2 border-cyan-400 text-xs font-semibold text-white">
-                                    AI Agent / RAG / Automation Pipeline
-                                </button>
-                                <button type="button" data-type="Full-Stack Web / SaaS / Mobile App" onclick="setProjectType(this)"
-                                    class="proj-type-btn text-left px-4 py-3 rounded-xl bg-obsidian-950 border border-slate-800 hover:border-cyan-400/50 text-xs font-semibold text-slate-300">
-                                    Full-Stack Web / SaaS / Mobile App
-                                </button>
-                                <button type="button" data-type="Custom ERP / Inventory / CRM System" onclick="setProjectType(this)"
-                                    class="proj-type-btn text-left px-4 py-3 rounded-xl bg-obsidian-950 border border-slate-800 hover:border-cyan-400/50 text-xs font-semibold text-slate-300">
-                                    Custom ERP / Inventory / CRM System
-                                </button>
-                                <button type="button" data-type="MQL5 / Algo Trading & FinTech System" onclick="setProjectType(this)"
-                                    class="proj-type-btn text-left px-4 py-3 rounded-xl bg-obsidian-950 border border-slate-800 hover:border-cyan-400/50 text-xs font-semibold text-slate-300">
-                                    MQL5 / Algo Trading &amp; FinTech System
-                                </button>
-                            </div>
-                        </div>
+                    <div class="lg:col-span-6">
+                        <span class="text-xs font-mono uppercase tracking-widest text-emerald-400 font-semibold">Interactive Project Configurator</span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-2 mb-3">
+                            Build Your Scope &amp; Send Direct Brief
+                        </h2>
+                        <p class="text-sm text-slate-400 mb-6">
+                            Select one or more capabilities from the cards above (or toggle below), add your target timeline and notes, then send directly via WhatsApp or Email.
+                        </p>
 
-                        <div>
-                            <label class="block text-xs font-mono uppercase tracking-wider text-violet-400 mb-2.5">
-                                2. Selected Capabilities (Click Cards Above or Toggle Below)
-                            </label>
-                            <div id="selected-capabilities-chips" class="flex flex-wrap gap-2 min-h-[42px] p-3 rounded-2xl bg-obsidian-950 border border-slate-800">
-                                <span class="text-xs text-slate-500 font-mono">No extra modules added yet — click "+ Add to Brief" on any capability card.</span>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="space-y-4">
                             <div>
-                                <label for="client-name" class="block text-xs font-mono text-slate-300 mb-1.5">Your Name / Organization</label>
-                                <input id="client-name" type="text" placeholder="e.g., Tariq Mahmood / Apex Logistics"
-                                    class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-slate-800 focus:border-cyan-400 focus:outline-none text-sm text-white">
+                                <label for="brief-name" class="block text-xs font-mono text-slate-300 mb-1.5">Your Name / Company</label>
+                                <input id="brief-name" type="text" placeholder="e.g., Tariq Mahmood — Apex Logistics"
+                                    class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-slate-800 focus:border-cyan-400 outline-none text-sm text-white">
                             </div>
-                            <div>
-                                <label for="client-contact" class="block text-xs font-mono text-slate-300 mb-1.5">Your WhatsApp or Email</label>
-                                <input id="client-contact" type="text" placeholder="e.g., +92... / name@company.com"
-                                    class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-slate-800 focus:border-cyan-400 focus:outline-none text-sm text-white">
-                            </div>
-                        </div>
 
-                        <div>
-                            <label for="project-notes" class="block text-xs font-mono text-slate-300 mb-1.5">
-                                System Requirements, Workflows, APIs or Target Outcome
-                            </label>
-                            <textarea id="project-notes" rows="3" placeholder="Describe what the system should do, data sources, integrations, user roles, or bottlenecks to automate..."
-                                class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-slate-800 focus:border-cyan-400 focus:outline-none text-sm text-white"></textarea>
+                            <div>
+                                <label for="brief-timeline" class="block text-xs font-mono text-slate-300 mb-1.5">Target Timeline</label>
+                                <select id="brief-timeline"
+                                    class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-slate-800 focus:border-cyan-400 outline-none text-sm text-white">
+                                    <option value="ASAP / Fast-Track MVP (2-4 Weeks)">ASAP / Fast-Track MVP (2-4 Weeks)</option>
+                                    <option value="Standard Production Build (4-8 Weeks)" selected>Standard Production Build (4-8 Weeks)</option>
+                                    <option value="Multi-Phase Enterprise System (8+ Weeks)">Multi-Phase Enterprise System (8+ Weeks)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="brief-notes" class="block text-xs font-mono text-slate-300 mb-1.5">Key Workflows, Integrations or Goals</label>
+                                <textarea id="brief-notes" rows="3" placeholder="Describe what you want automated, integrated, or built..."
+                                    class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-slate-800 focus:border-cyan-400 outline-none text-sm text-white"></textarea>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Right Summary & Dispatch -->
-                    <div class="lg:col-span-5 flex flex-col justify-between p-6 rounded-2xl bg-obsidian-950 border border-slate-800">
+                    <div class="lg:col-span-6 flex flex-col justify-between p-6 rounded-2xl bg-obsidian-950/90 border border-slate-800">
                         <div>
-                            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
-                                <span class="text-xs font-mono uppercase tracking-wider text-emerald-400">Generated Brief Summary</span>
-                                <span class="text-[11px] font-mono text-slate-400">100% IP</span>
+                            <div class="flex items-center justify-between gap-2 mb-4">
+                                <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Selected Capabilities (<span id="selected-count">0</span>)</span>
+                                <button type="button" onclick="clearSelectedCapabilities()" class="text-xs font-mono text-slate-400 hover:text-white">
+                                    Clear All
+                                </button>
                             </div>
-                            <pre id="brief-preview" class="text-xs font-mono text-slate-300 whitespace-pre-wrap leading-relaxed bg-obsidian-900/90 p-4 rounded-xl border border-slate-800/80 mb-5"></pre>
+                            <div id="selected-chips" class="flex flex-wrap gap-2 min-h-[44px] mb-5">
+                                <span class="text-xs text-slate-500 italic">Click "Add to Brief" on any capability card to attach it here.</span>
+                            </div>
+
+                            <label class="block text-xs font-mono text-slate-400 mb-2">Generated Brief Preview</label>
+                            <pre id="brief-preview" class="p-4 rounded-xl bg-obsidian-900 border border-slate-800 text-xs font-mono text-slate-300 whitespace-pre-wrap leading-relaxed max-h-56 overflow-y-auto"></pre>
                         </div>
 
-                        <div class="space-y-2.5">
-                            <button type="button" onclick="sendBriefViaWhatsApp()"
-                                class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-obsidian-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition-all">
-                                <i data-lucide="message-circle" class="w-4 h-4"></i>
-                                <span>Send Brief via WhatsApp</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6 pt-5 border-t border-slate-800">
+                            <button type="button" onclick="copyBriefToClipboard()"
+                                class="px-4 py-3 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-slate-700 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all">
+                                <i data-lucide="copy" class="w-4 h-4 text-cyan-400"></i>
+                                <span id="copy-btn-text">Copy Brief</span>
                             </button>
-                            <button type="button" onclick="sendBriefViaEmail()"
-                                class="w-full py-3 px-5 rounded-xl bg-obsidian-900 hover:bg-obsidian-850 border border-cyan-500/40 text-cyan-300 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all">
+                            <a id="send-email-btn" href="mailto:malikwaheeda24@gmail.com" onclick="trackPortfolioEvent('configurator_email_click')"
+                                class="px-4 py-3 rounded-xl bg-obsidian-900 hover:bg-obsidian-850 border border-cyan-500/40 text-cyan-300 font-bold text-xs flex items-center justify-center gap-2 transition-all">
                                 <i data-lucide="mail" class="w-4 h-4"></i>
-                                <span>Send Brief via Email</span>
-                            </button>
-                            <button type="button" onclick="copyBriefText()"
-                                class="w-full py-2.5 px-4 rounded-xl bg-obsidian-900 hover:bg-obsidian-850 border border-slate-800 text-slate-300 font-mono text-xs flex items-center justify-center gap-2 transition-all">
-                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                                <span id="copy-brief-label">Copy Brief to Clipboard</span>
-                            </button>
+                                <span>Send via Email</span>
+                            </a>
+                            <a id="send-whatsapp-btn" href="https://wa.me/923005350786" target="_blank" rel="noopener" onclick="trackPortfolioEvent('configurator_whatsapp_click')"
+                                class="px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-obsidian-950 font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition-all">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                <span>Send WhatsApp</span>
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -954,64 +575,43 @@
         </section>
     </main>
 
-    <!-- 7. FOOTER WITH WHATSAPP, EMAIL & VERIFIED LINKS -->
-    <footer class="border-t border-slate-800/90 bg-obsidian-950/95 py-12 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-            <div>
-                <div class="font-display font-extrabold text-white text-base tracking-tight">
-                    MALIK WAHEED HUSSAIN
-                </div>
-                <p class="text-xs text-slate-400 mt-1">
-                    AI Systems Engineer &bull; Custom Software, Automation &amp; Algorithmic Infrastructure &bull; 100% IP Ownership
-                </p>
-                <div class="flex flex-wrap items-center gap-4 mt-3 text-xs font-mono">
-                    <a href="https://wa.me/923005350786" target="_blank" rel="noopener" onclick="trackPortfolioEvent('footer_whatsapp_click')"
-                        class="text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-1.5">
-                        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-                        <span>WhatsApp: +92 300 5350786</span>
-                    </a>
-                    <a href="mailto:malikwaheeda24@gmail.com" onclick="trackPortfolioEvent('footer_email_click')"
-                        class="text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1.5">
-                        <i data-lucide="mail" class="w-3.5 h-3.5"></i>
-                        <span>malikwaheeda24@gmail.com</span>
-                    </a>
-                </div>
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-800/80 py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <div class="font-mono">
+                &copy; <span id="year"></span> Malik Waheed Hussain &bull; 100% IP Ownership &bull; Custom AI &amp; Software Systems
             </div>
-
-            <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
-                <a href="https://www.linkedin.com/in/malik-waheed-aba4a82a3/" target="_blank" rel="noopener"
-                    class="px-3.5 py-2 rounded-xl bg-obsidian-900 border border-slate-800 hover:border-cyan-400/50 text-cyan-300 inline-flex items-center gap-1.5">
-                    <i data-lucide="linkedin" class="w-3.5 h-3.5"></i>
-                    <span>LinkedIn</span>
-                </a>
-                <a href="https://www.mql5.com/en/users/malikwaheed888888" target="_blank" rel="noopener"
-                    class="px-3.5 py-2 rounded-xl bg-obsidian-900 border border-slate-800 hover:border-amber-400/50 text-amber-300 inline-flex items-center gap-1.5">
-                    <i data-lucide="candlestick-chart" class="w-3.5 h-3.5"></i>
-                    <span>MQL5 Profile</span>
-                </a>
+            <div class="flex flex-wrap items-center gap-4 font-mono">
+                <a href="https://wa.me/923005350786" target="_blank" rel="noopener" class="hover:text-emerald-400">WhatsApp</a>
+                <a href="mailto:malikwaheeda24@gmail.com" class="hover:text-cyan-400">Email</a>
+                <a href="https://www.linkedin.com/in/malik-waheed-aba4a82a3/" target="_blank" rel="noopener" class="hover:text-violet-400">LinkedIn</a>
+                <a href="https://www.mql5.com/en/users/malikwaheed888888" target="_blank" rel="noopener" class="hover:text-amber-400">MQL5</a>
             </div>
         </div>
     </footer>
 
-    <!-- CAPABILITY SPECIFICATION MODAL -->
-    <div id="capability-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm" onclick="closeCapabilityModal(event)">
-        <div class="max-w-xl w-full p-6 sm:p-8 rounded-3xl glass-card border border-slate-700 shadow-2xl" onclick="event.stopPropagation()">
+    <!-- CAPABILITY INSPECTION MODAL -->
+    <div id="capability-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm" onclick="if(event.target===this) closeCapabilityModal()">
+        <div class="w-full max-w-2xl rounded-3xl glass-card border border-slate-700 p-6 sm:p-8 shadow-2xl">
             <div class="flex items-start justify-between gap-4 mb-4">
                 <div>
-                    <span id="modal-tag" class="text-xs font-mono text-cyan-400 uppercase tracking-wider"></span>
-                    <h3 id="modal-title" class="font-display text-xl sm:text-2xl font-bold text-white mt-1"></h3>
+                    <span id="modal-badge" class="inline-block text-[11px] font-mono px-2.5 py-1 rounded-lg bg-cyan-500/10 text-cyan-300 border border-cyan-500/25 mb-2"></span>
+                    <h3 id="modal-title" class="font-display text-xl sm:text-2xl font-bold text-white"></h3>
                 </div>
-                <button type="button" onclick="closeCapabilityModal()" aria-label="Close Modal" class="p-2 rounded-xl bg-obsidian-900 border border-slate-800 text-slate-400 hover:text-white">
-                    <i data-lucide="x" class="w-4 h-4"></i>
+                <button type="button" onclick="closeCapabilityModal()" aria-label="Close modal" class="p-2 rounded-xl bg-obsidian-900 border border-slate-800 text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
             <p id="modal-desc" class="text-sm text-slate-300 leading-relaxed mb-5"></p>
             <div class="mb-6">
-                <div class="text-xs font-mono uppercase tracking-wider text-emerald-400 mb-2.5">Key Deliverables &amp; Architecture</div>
-                <ul id="modal-deliverables" class="space-y-2 text-xs sm:text-sm text-slate-300"></ul>
+                <div class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2.5">Included Architecture &amp; Deliverables</div>
+                <ul id="modal-deliverables" class="space-y-2 text-sm text-slate-200"></ul>
             </div>
             <div class="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-slate-800">
-                <button type="button" id="modal-add-btn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-obsidian-950 font-bold text-xs sm:text-sm">
+                <button type="button" onclick="closeCapabilityModal()" class="px-4 py-2.5 rounded-xl bg-obsidian-900 border border-slate-800 text-xs font-semibold text-slate-300 hover:text-white">
+                    Close
+                </button>
+                <button id="modal-add-btn" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-obsidian-950 font-bold text-xs">
                     Add to Project Brief
                 </button>
             </div>
@@ -1019,23 +619,8 @@
     </div>
 
     <script>
-        if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
-            lucide.createIcons();
-        }
+        document.getElementById('year').textContent = new Date().getFullYear();
 
-        // Mobile menu toggle
-        const mobileBtn = document.getElementById('mobile-menu-btn');
-        const mobileMenu = document.getElementById('mobile-menu');
-        if (mobileBtn && mobileMenu) {
-            mobileBtn.addEventListener('click', () => {
-                mobileMenu.classList.toggle('hidden');
-            });
-            mobileMenu.querySelectorAll('a').forEach((link) => {
-                link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
-            });
-        }
-
-        // Interactive 4-Stage Pipeline
         const pipelineStages = [
             {
                 tag: 'STAGE 01 ACTIVE',
@@ -1045,27 +630,26 @@
             },
             {
                 tag: 'STAGE 02 ACTIVE',
-                title: '2. System & Data Blueprint — Scalable Architecture & Zero Lock-In Design',
-                desc: 'Design database schemas, API contracts, AI agent/RAG orchestration flows, security boundaries, and deployment topology so your software scales cleanly without recurring vendor rent.',
-                output: 'Deliverable: Architecture & Schema Blueprint'
+                title: '2. System & Data Blueprint — Designing Scalable Schemas, APIs & AI Guardrails',
+                desc: 'Define database models, role-based access control, queue/webhook flows, vector/knowledge retrieval pipelines, and fault-tolerant failure handling so the system scales cleanly without rewrites.',
+                output: 'Deliverable: Architecture Diagram & API/Schema Blueprint'
             },
             {
                 tag: 'STAGE 03 ACTIVE',
-                title: '3. AI Agents, APIs & Software Build — Production Engineering & Testing',
-                desc: 'Implement custom web, mobile, desktop, ERP, AI workflow, or algorithmic systems with structured logging, error recovery, automated tasks, and end-to-end verification.',
-                output: 'Deliverable: Production Build & Test Suite'
+                title: '3. AI Agents, APIs & Software Build — Clean Production Implementation',
+                desc: 'Build custom web, mobile, or desktop applications, autonomous LLM/RAG workflows, ERP/ledger modules, and real-time integrations with automated testing and structured telemetry.',
+                output: 'Deliverable: Tested Staging & Production Builds'
             },
             {
                 tag: 'STAGE 04 ACTIVE',
-                title: '4. Full IP Handover & Scaling — 100% Source Code & Autonomous Operation',
-                desc: 'Deliver complete source code, environment configuration, deployment runbooks, and documentation under 100% client intellectual property ownership.',
-                output: 'Deliverable: 100% Source Code & IP Handover'
+                title: '4. Full IP Handover & Scaling — Complete Ownership & Zero Vendor Lock-In',
+                desc: 'Deliver 100% source code, environment setups, documentation, and deployment runbooks on your own infrastructure—ready for internal teams or ongoing feature expansion.',
+                output: 'Deliverable: 100% IP, Source Repo & Runbook'
             }
         ];
 
         function selectPipelineStage(index) {
             const stage = pipelineStages[index];
-            if (!stage) return;
             document.getElementById('pipeline-status-tag').textContent = stage.tag;
             document.getElementById('pipeline-detail-title').textContent = stage.title;
             document.getElementById('pipeline-detail-desc').textContent = stage.desc;
@@ -1080,183 +664,303 @@
             });
         }
 
-        // Filter Pills
-        const filterPills = document.querySelectorAll('.filter-pill');
-        const serviceCards = document.querySelectorAll('.service-card');
+        const capabilities = [
+            {
+                id: 0,
+                cat: 'software',
+                code: '01 / MOBILE & PWA',
+                icon: 'smartphone',
+                accent: 'cyan',
+                title: 'Custom Mobile Apps (Android & iOS) & Progressive Web Apps (PWAs)',
+                shortDesc: 'Production mobile applications, field/dispatch apps, offline-capable PWAs, and client portals—delivered with 100% source code and store deployment readiness.',
+                deliverables: [
+                    'Cross-platform or native-ready mobile & PWA architecture with offline queue sync',
+                    'Push notifications, role-based auth, and secure REST/GraphQL API integration',
+                    'Full source repository, build pipeline, and store release checklist'
+                ]
+            },
+            {
+                id: 1,
+                cat: 'software',
+                code: '02 / WEB & SAAS PLATFORMS',
+                icon: 'globe',
+                accent: 'cyan',
+                title: 'Full-Stack Web Applications, Multi-Tenant SaaS & Admin Portals',
+                shortDesc: 'High-concurrency web platforms, customer/partner portals, billing workflows, and granular permission systems tailored to exact business rules.',
+                deliverables: [
+                    'Multi-tenant database schema with strict tenant isolation and audit logs',
+                    'Responsive web interface, admin control center, and automated background jobs',
+                    'Self-hostable Docker/cloud deployment configuration with 100% IP ownership'
+                ]
+            },
+            {
+                id: 2,
+                cat: 'software',
+                code: '03 / DESKTOP & LOCAL TOOLS',
+                icon: 'monitor',
+                accent: 'cyan',
+                title: 'Desktop Applications, Local Automation Utilities & Hardware/File Bridges',
+                shortDesc: 'Fast desktop tools for local file processing, batch operations, POS/printer/device bridges, and low-latency operational workflows.',
+                deliverables: [
+                    'Cross-platform or Windows/macOS desktop client with local storage & recovery',
+                    'Automated report generation, CSV/Excel/PDF pipelines, and local service daemons',
+                    'Signed installers and complete source code handover'
+                ]
+            },
+            {
+                id: 3,
+                cat: 'ecosystem',
+                code: '04 / CUSTOM ERP & LEDGER',
+                icon: 'calculator',
+                accent: 'amber',
+                title: 'Custom ERP, Inventory, POS & Automated Billing/Ledger Engines',
+                shortDesc: 'Tailored invoicing, multi-warehouse stock tracking, POS terminals, quotation builders, and double-entry/audit-ready financial ledgers.',
+                deliverables: [
+                    'Real-time stock movement, reorder thresholds, and multi-location transfers',
+                    'Automated invoices, payment reconciliation, and downloadable financial statements',
+                    'Zero per-seat SaaS fees—own the entire ERP engine outright'
+                ]
+            },
+            {
+                id: 4,
+                cat: 'ecosystem',
+                code: '05 / WORKFLOW & CRM AUTOMATION',
+                icon: 'workflow',
+                accent: 'amber',
+                title: 'Event-Driven Workflow Automation, Webhooks & Omnichannel CRM',
+                shortDesc: 'Automated lead routing, WhatsApp/email/API triggers, order status pipelines, and bi-directional sync across existing tools.',
+                deliverables: [
+                    'Idempotent webhook receivers with retry queues and dead-letter monitoring',
+                    'Automated follow-ups, pipeline stage transitions, and instant team alerts',
+                    'Elimination of repetitive manual copy-paste across spreadsheets and apps'
+                ]
+            },
+            {
+                id: 5,
+                cat: 'ecosystem',
+                code: '06 / OPERATIONS & DISPATCH',
+                icon: 'truck',
+                accent: 'amber',
+                title: 'Operations, Dispatch, Ticketing & Service Delivery Systems',
+                shortDesc: 'End-to-end operational trackers for field teams, support queues, approvals, SLAs, and task handoffs with full accountability.',
+                deliverables: [
+                    'SLA timers, escalation rules, assignment logic, and status audit trails',
+                    'Mobile/web field checklists, proof-of-completion capture, and client updates',
+                    'Custom KPI views for supervisors and executives'
+                ]
+            },
+            {
+                id: 6,
+                cat: 'ai',
+                code: '07 / AGENTIC AI & WORKFLOWS',
+                icon: 'bot',
+                accent: 'violet',
+                title: 'Autonomous AI Agents, Multi-Step Tool Calling & Guardrailed Pipelines',
+                shortDesc: 'Task-executing AI agents that research, classify, draft, validate, and trigger API actions under strict schema and permission rules.',
+                deliverables: [
+                    'Structured output enforcement, tool execution policies, and human approval gates',
+                    'Cost, latency, and token tracking with fallback model routing',
+                    'Full trace logs so every agent decision can be inspected and improved'
+                ]
+            },
+            {
+                id: 7,
+                cat: 'ai',
+                code: '08 / RAG & KNOWLEDGE SEARCH',
+                icon: 'database',
+                accent: 'violet',
+                title: 'Enterprise RAG Knowledge Engines, Document Search & Copilots',
+                shortDesc: 'Private AI assistants grounded in your SOPs, PDFs, catalogs, tickets, and databases—with source citations instead of guesswork.',
+                deliverables: [
+                    'Document ingestion, chunking, hybrid/vector retrieval, and citation linking',
+                    'Access-controlled answers respecting user roles and data permissions',
+                    'Evaluation test set and accuracy tuning for domain terminology'
+                ]
+            },
+            {
+                id: 8,
+                cat: 'ai',
+                code: '09 / DATA EXTRACTION & OCR',
+                icon: 'scan-text',
+                accent: 'violet',
+                title: 'Intelligent Document Processing, Invoices, Forms & Structured Extraction',
+                shortDesc: 'Turn unstructured PDFs, scans, receipts, tables, and incoming messages into clean, validated JSON and database records.',
+                deliverables: [
+                    'Schema-validated extraction with confidence checks and exception queues',
+                    'Direct push into ERP, accounting, CRM, or warehouse tables',
+                    'Batch and real-time API processing modes'
+                ]
+            },
+            {
+                id: 9,
+                cat: 'trading',
+                code: '10 / ALGORITHMIC TRADING (MQL5)',
+                icon: 'candlestick-chart',
+                accent: 'emerald',
+                title: 'MQL5 Expert Advisors, Custom Indicators & Risk-Engineered Trading Systems',
+                shortDesc: 'Systematic trading logic, order/position management, session & drawdown controls, and automated execution tooling engineered for clarity.',
+                deliverables: [
+                    'Clean MQL5 EA / indicator codebase with configurable risk & position sizing',
+                    'Spread, slippage, trade-frequency, and equity/drawdown guardrails',
+                    'Strategy Tester diagnostics and full MQL5 source code ownership'
+                ]
+            },
+            {
+                id: 10,
+                cat: 'trading',
+                code: '11 / MARKET DATA & FINTECH APIs',
+                icon: 'line-chart',
+                accent: 'emerald',
+                title: 'Market Data Feeds, Backtest Pipelines & FinTech Ledger Integrations',
+                shortDesc: 'Automated market/financial data collectors, historical simulation pipelines, reconciliation scripts, and real-time alert engines.',
+                deliverables: [
+                    'Resilient data ingestion, normalization, and storage pipelines',
+                    'Automated signal/anomaly alerts via Telegram, WhatsApp, email, or webhook',
+                    'Reproducible backtest and reporting scripts'
+                ]
+            },
+            {
+                id: 11,
+                cat: 'growth',
+                code: '12 / ANALYTICS, CLOUD & APIs',
+                icon: 'layers',
+                accent: 'cyan',
+                title: 'Executive Dashboards, Custom APIs, Cloud Ops & Growth Automation',
+                shortDesc: 'Unified reporting dashboards, custom REST/webhook APIs, cloud deployment hardening, and automated lead/conversion pipelines.',
+                deliverables: [
+                    'Live revenue, pipeline, and operational dashboards with scheduled exports',
+                    'Clean API gateways, rate limiting, and cloud/VPS setup',
+                    'Conversion tracking and automated CRM/analytics event pipelines'
+                ]
+            }
+        ];
 
-        function applyQuickFilter(category) {
-            filterPills.forEach((pill) => {
-                const isMatch = pill.dataset.filter === category;
-                if (isMatch) {
+        const accentMap = {
+            cyan: {
+                iconBox: 'bg-cyan-500/10 border-cyan-500/25 text-cyan-400',
+                badge: 'text-cyan-400',
+                borderHover: 'hover:border-cyan-400/60',
+                linkText: 'text-cyan-400 hover:text-cyan-300'
+            },
+            amber: {
+                iconBox: 'bg-amber-500/10 border-amber-500/25 text-amber-400',
+                badge: 'text-amber-400',
+                borderHover: 'hover:border-amber-400/60',
+                linkText: 'text-amber-400 hover:text-amber-300'
+            },
+            violet: {
+                iconBox: 'bg-violet-500/10 border-violet-500/25 text-violet-400',
+                badge: 'text-violet-400',
+                borderHover: 'hover:border-violet-400/60',
+                linkText: 'text-violet-400 hover:text-violet-300'
+            },
+            emerald: {
+                iconBox: 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400',
+                badge: 'text-emerald-400',
+                borderHover: 'hover:border-emerald-400/60',
+                linkText: 'text-emerald-400 hover:text-emerald-300'
+            }
+        };
+
+        let activeFilter = 'all';
+        let selectedIds = new Set([0, 6]);
+
+        function renderCapabilities() {
+            const grid = document.getElementById('services-grid');
+            const filtered = activeFilter === 'all'
+                ? capabilities
+                : capabilities.filter(item => item.cat === activeFilter);
+
+            grid.innerHTML = filtered.map(item => {
+                const st = accentMap[item.accent];
+                const isSelected = selectedIds.has(item.id);
+                return `
+                    <article data-cat="${item.cat}" onclick="openCapabilityModal(${item.id})"
+                        class="service-card cursor-pointer p-6 sm:p-7 rounded-3xl glass-card border border-slate-800 ${st.borderHover} hover-lift flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-5">
+                                <div class="w-12 h-12 rounded-2xl border flex items-center justify-center ${st.iconBox}">
+                                    <i data-lucide="${item.icon}" class="w-6 h-6"></i>
+                                </div>
+                                <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-obsidian-950 border border-slate-800 ${st.badge}">${item.code}</span>
+                            </div>
+                            <h3 class="font-display text-xl font-bold text-white mb-3">${item.title}</h3>
+                            <p class="text-sm text-slate-400 leading-relaxed mb-5">${item.shortDesc}</p>
+                        </div>
+                        <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between gap-2" onclick="event.stopPropagation()">
+                            <button type="button" onclick="openCapabilityModal(${item.id})" class="text-xs font-mono ${st.linkText}">
+                                Inspect Scope &rarr;
+                            </button>
+                            <button type="button" onclick="toggleCapability(${item.id})"
+                                class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold border transition-all ${
+                                    isSelected
+                                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                                        : 'bg-obsidian-950 text-slate-300 border-slate-800 hover:border-cyan-400/50'
+                                }">
+                                ${isSelected ? 'Added ✓' : '+ Add to Brief'}
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function applyQuickFilter(filterKey) {
+            activeFilter = filterKey;
+            document.querySelectorAll('.filter-pill').forEach(pill => {
+                if (pill.dataset.filter === filterKey) {
                     pill.className = 'filter-pill px-4 py-2 rounded-xl text-xs font-mono font-bold bg-gradient-to-r from-cyan-500 to-emerald-500 text-obsidian-950 transition-all';
                 } else {
                     pill.className = 'filter-pill px-4 py-2 rounded-xl text-xs font-mono font-semibold bg-obsidian-900 text-slate-300 border border-slate-800 hover:border-cyan-400/50 transition-all';
                 }
             });
-
-            serviceCards.forEach((card) => {
-                if (category === 'all' || card.dataset.cat === category) {
-                    card.classList.remove('hidden');
-                } else {
-                    card.classList.add('hidden');
-                }
-            });
-            trackPortfolioEvent('filter_capabilities', { category });
+            renderCapabilities();
         }
 
-        filterPills.forEach((pill) => {
+        document.querySelectorAll('.filter-pill').forEach(pill => {
             pill.addEventListener('click', () => applyQuickFilter(pill.dataset.filter));
         });
 
-        // Capability Specs Modal Data (12 items)
-        const capabilitySpecs = [
-            {
-                tag: '01 / MOBILE & PWA',
-                title: 'Custom Mobile Apps (Android & iOS) & Progressive Web Apps (PWAs)',
-                desc: 'Cross-platform mobile apps and installable PWAs engineered for responsive UI, offline caching, push notifications, and secure backend APIs.',
-                deliverables: [
-                    'Android & iOS mobile builds + installable PWA support',
-                    'Role-based authentication, real-time state sync & push alerts',
-                    '100% source code repository & build/release documentation'
-                ]
-            },
-            {
-                tag: '02 / WEB & SAAS',
-                title: 'Web Platforms, SaaS Portals, Marketplaces & E-Commerce Systems',
-                desc: 'Full-stack web applications, subscription/SaaS dashboards, multi-vendor portals, and custom commerce workflows built for reliability.',
-                deliverables: [
-                    'Responsive frontend + structured backend API & relational database',
-                    'Admin control panels, billing/checkout hooks & audit logs',
-                    'Full source ownership with zero third-party platform lock-in'
-                ]
-            },
-            {
-                tag: '03 / DESKTOP & LOCAL',
-                title: 'Native Desktop Applications (Windows, macOS & Linux) & Local Engines',
-                desc: 'High-speed desktop utilities, local database engines, file/batch processors, and LAN/offline operational tools.',
-                deliverables: [
-                    'Standalone desktop executables & installer packages',
-                    'Local SQLite/PostgreSQL persistence & background workers',
-                    'Direct hardware, folder, serial/API & local service integration'
-                ]
-            },
-            {
-                tag: '04 / ERP & POS',
-                title: 'Custom ERP, Inventory, POS & Automated Billing/Ledger Systems',
-                desc: 'Tailored stock management, barcode/POS billing, automated PDF invoices/quotations, supplier tracking, and ledger accounting.',
-                deliverables: [
-                    'Real-time inventory movement, low-stock alerts & multi-location tracking',
-                    'Automated invoice, receipt, purchase order & ledger generation',
-                    'Exportable financial & operational reports in CSV/PDF/Excel'
-                ]
-            },
-            {
-                tag: '05 / CRM & OPS',
-                title: 'CRM Pipelines, Booking Engines, Dispatch & Staff Portals',
-                desc: 'Centralized client & lead pipelines, automated scheduling/reminders, task/SLA assignment, and team accountability workflows.',
-                deliverables: [
-                    'Lead capture, pipeline stages, follow-up triggers & customer history',
-                    'Booking/dispatch workflows with status notifications',
-                    'Granular staff permissions & activity audit trails'
-                ]
-            },
-            {
-                tag: '06 / AI AGENTS',
-                title: 'Autonomous AI Agents, Tool Calling & Multi-Step Workflows',
-                desc: 'LLM-powered agents connected to APIs, databases, and operational tools with structured outputs, retries, and approval gates.',
-                deliverables: [
-                    'Function/tool-calling agent workflows with strict JSON schemas',
-                    'Human-in-the-loop checkpoints for high-impact actions',
-                    'Execution logs, fallback handling & cost/latency tuning'
-                ]
-            },
-            {
-                tag: '07 / RAG & COPILOTS',
-                title: 'Enterprise RAG Knowledge Bases, Document AI & Domain Copilots',
-                desc: 'Private document search, chunking/embedding pipelines, structured data extraction from PDFs/forms, and grounded internal assistants.',
-                deliverables: [
-                    'Ingestion & indexing pipeline for docs, SOPs, catalogs & records',
-                    'Source-cited retrieval & structured field extraction (OCR/LLM)',
-                    'Domain-tuned system prompts & evaluation test cases'
-                ]
-            },
-            {
-                tag: '08 / APIS & AUTOMATION',
-                title: 'Custom APIs, Webhook Orchestration & WhatsApp/Messaging Automation',
-                desc: 'Bespoke REST/webhook integrations, event-driven automation, and automated messaging workflows connecting your business stack.',
-                deliverables: [
-                    'Custom API endpoints, webhook listeners & queue workers',
-                    'Automated WhatsApp/CRM/ERP event triggers & notifications',
-                    'Idempotency keys, retry queues & failure alerting'
-                ]
-            },
-            {
-                tag: '09 / MQL5 & ALGO',
-                title: 'Algorithmic Trading Systems, MQL5/MT5 Expert Advisors & Risk Engines',
-                desc: 'Automated trading logic, custom indicators, order/trade management EAs, and risk/drawdown controls for MetaTrader 5 / MQL5.',
-                deliverables: [
-                    'Clean, modular MQL5 Expert Advisors & custom indicators',
-                    'Lot sizing, stop/target logic, trailing & risk/equity guardrails',
-                    'Strategy Tester compatibility & parameter configuration guide'
-                ]
-            },
-            {
-                tag: '10 / QUANT & FINTECH',
-                title: 'Market Data Pipelines, Strategy Backtesters & FinTech Automation',
-                desc: 'Historical & live market data pipelines, simulation/backtest scripts, signal bridges, and automated financial reconciliation.',
-                deliverables: [
-                    'Automated data collection, cleaning & indicator computation',
-                    'Backtesting & performance metric reporting pipelines',
-                    'Automated ledger/settlement reconciliation & alerts'
-                ]
-            },
-            {
-                tag: '11 / INFRA & DATA',
-                title: 'Cloud Deployment, Docker/VPS Ops, Scrapers & Data ETL Pipelines',
-                desc: 'Reliable server setup, containerized services, web/data extraction pipelines, and automated ETL jobs into your database.',
-                deliverables: [
-                    'VPS/Cloud provisioning, Docker setup, reverse proxy & SSL',
-                    'Resilient data scrapers & scheduled ETL transformation jobs',
-                    'Automated database backups & service health monitoring'
-                ]
-            },
-            {
-                tag: '12 / GROWTH & AI OPS',
-                title: 'Automated Content/Asset Pipelines, Conversion Funnels & AI Audits',
-                desc: 'Programmatic media/document generation, lead conversion automation, technical performance upgrades, and architecture audits.',
-                deliverables: [
-                    'Automated template/asset generation & multi-step follow-ups',
-                    'Speed, SEO & conversion funnel instrumentation',
-                    'Actionable technical audit & modernization roadmap'
-                ]
+        function toggleCapability(id) {
+            if (selectedIds.has(id)) {
+                selectedIds.delete(id);
+            } else {
+                selectedIds.add(id);
             }
-        ];
+            renderCapabilities();
+            updateConfigurator();
+        }
 
-        function openCapabilityModal(index) {
-            const spec = capabilitySpecs[index];
-            if (!spec) return;
-            document.getElementById('modal-tag').textContent = spec.tag;
-            document.getElementById('modal-title').textContent = spec.title;
-            document.getElementById('modal-desc').textContent = spec.desc;
+        function clearSelectedCapabilities() {
+            selectedIds.clear();
+            renderCapabilities();
+            updateConfigurator();
+        }
 
-            const list = document.getElementById('modal-deliverables');
-            list.innerHTML = '';
-            spec.deliverables.forEach((item) => {
-                const li = document.createElement('li');
-                li.className = 'flex items-start gap-2';
-                li.innerHTML = `<span class="text-emerald-400 font-mono mt-0.5">&bull;</span><span>${item}</span>`;
-                list.appendChild(li);
-            });
+        function openCapabilityModal(id) {
+            const item = capabilities.find(c => c.id === id);
+            if (!item) return;
+            document.getElementById('modal-badge').textContent = item.code;
+            document.getElementById('modal-title').textContent = item.title;
+            document.getElementById('modal-desc').textContent = item.shortDesc;
+            document.getElementById('modal-deliverables').innerHTML = item.deliverables
+                .map(d => `<li class="flex items-start gap-2.5"><span class="text-emerald-400 font-mono mt-0.5">&#10003;</span><span>${d}</span></li>`)
+                .join('');
 
             const addBtn = document.getElementById('modal-add-btn');
+            const exists = selectedIds.has(id);
+            addBtn.textContent = exists ? 'Remove from Project Brief' : 'Add to Project Brief';
             addBtn.onclick = () => {
-                toggleCapabilityInBrief(spec.title);
+                toggleCapability(id);
                 closeCapabilityModal();
             };
 
             const modal = document.getElementById('capability-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            lucide.createIcons();
         }
 
         function closeCapabilityModal() {
@@ -1265,184 +969,135 @@
             modal.classList.remove('flex');
         }
 
-        // Project Brief Configurator State
-        let selectedType = 'AI Agent / RAG / Automation Pipeline';
-        const selectedCapabilities = new Set();
+        function buildBriefText() {
+            const name = document.getElementById('brief-name').value.trim() || 'Not specified';
+            const timeline = document.getElementById('brief-timeline').value;
+            const notes = document.getElementById('brief-notes').value.trim() || 'Not specified';
+            const chosen = capabilities.filter(c => selectedIds.has(c.id));
 
-        function setProjectType(btn) {
-            selectedType = btn.dataset.type;
-            document.querySelectorAll('.proj-type-btn').forEach((b) => {
-                if (b === btn) {
-                    b.className = 'proj-type-btn text-left px-4 py-3 rounded-xl bg-obsidian-850 border-2 border-cyan-400 text-xs font-semibold text-white';
-                } else {
-                    b.className = 'proj-type-btn text-left px-4 py-3 rounded-xl bg-obsidian-950 border border-slate-800 hover:border-cyan-400/50 text-xs font-semibold text-slate-300';
-                }
-            });
-            updateBriefPreview();
-        }
-
-        function toggleCapabilityInBrief(name) {
-            if (selectedCapabilities.has(name)) {
-                selectedCapabilities.delete(name);
-            } else {
-                selectedCapabilities.add(name);
-            }
-            renderCapabilityChips();
-            updateBriefPreview();
-        }
-
-        function renderCapabilityChips() {
-            const container = document.getElementById('selected-capabilities-chips');
-            if (!container) return;
-            if (selectedCapabilities.size === 0) {
-                container.innerHTML = '<span class="text-xs text-slate-500 font-mono">No extra modules added yet — click "+ Add to Brief" on any capability card.</span>';
-                return;
-            }
-            container.innerHTML = '';
-            selectedCapabilities.forEach((cap) => {
-                const chip = document.createElement('button');
-                chip.type = 'button';
-                chip.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-violet-500/15 border border-violet-500/35 text-violet-200 text-xs font-mono hover:bg-violet-500/25';
-                chip.innerHTML = `<span>${cap}</span><span>&times;</span>`;
-                chip.onclick = () => toggleCapabilityInBrief(cap);
-                container.appendChild(chip);
-            });
-        }
-
-        function buildBriefString() {
-            const name = document.getElementById('client-name')?.value.trim() || 'Not specified';
-            const contact = document.getElementById('client-contact')?.value.trim() || 'Not specified';
-            const notes = document.getElementById('project-notes')?.value.trim() || 'Not specified';
-            const capsList = selectedCapabilities.size > 0
-                ? Array.from(selectedCapabilities).map((c) => `- ${c}`).join('\n')
-                : '- Core system scope';
+            const scopeLines = chosen.length
+                ? chosen.map(c => `- ${c.title}`).join('\n')
+                : '- General consultation / custom architecture scope';
 
             return [
                 'PROJECT BRIEF — MALIK WAHEED HUSSAIN',
-                `System Type: ${selectedType}`,
                 `Client / Org: ${name}`,
-                `WhatsApp / Email: ${contact}`,
-                'Selected Modules:',
-                capsList,
-                `Notes: ${notes}`,
-                'Ownership: 100% Source Code & IP'
+                `Timeline: ${timeline}`,
+                'Selected Capabilities:',
+                scopeLines,
+                `Notes: ${notes}`
             ].join('\n');
         }
 
-        function updateBriefPreview() {
-            const preview = document.getElementById('brief-preview');
-            if (preview) preview.textContent = buildBriefString();
+        function updateConfigurator() {
+            const chosen = capabilities.filter(c => selectedIds.has(c.id));
+            document.getElementById('selected-count').textContent = chosen.length;
+
+            const chipsContainer = document.getElementById('selected-chips');
+            if (!chosen.length) {
+                chipsContainer.innerHTML = '<span class="text-xs text-slate-500 italic">Click "+ Add to Brief" on any capability card to attach it here.</span>';
+            } else {
+                chipsContainer.innerHTML = chosen.map(c => `
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
+                        <span>${c.code.split('/')[1]?.trim() || c.code}</span>
+                        <button type="button" onclick="toggleCapability(${c.id})" class="hover:text-white">&times;</button>
+                    </span>
+                `).join('');
+            }
+
+            const text = buildBriefText();
+            document.getElementById('brief-preview').textContent = text;
+            document.getElementById('send-whatsapp-btn').href = `https://wa.me/923005350786?text=${encodeURIComponent(text)}`;
+            document.getElementById('send-email-btn').href = `mailto:malikwaheeda24@gmail.com?subject=${encodeURIComponent('Project Brief — AI & Software Systems')}&body=${encodeURIComponent(text)}`;
         }
 
-        ['client-name', 'client-contact', 'project-notes'].forEach((id) => {
-            document.getElementById(id)?.addEventListener('input', updateBriefPreview);
+        function copyBriefToClipboard() {
+            navigator.clipboard.writeText(buildBriefText()).then(() => {
+                const label = document.getElementById('copy-btn-text');
+                label.textContent = 'Copied!';
+                setTimeout(() => { label.textContent = 'Copy Brief'; }, 1800);
+            });
+        }
+
+        ['brief-name', 'brief-timeline', 'brief-notes'].forEach(id => {
+            document.getElementById(id).addEventListener('input', updateConfigurator);
+            document.getElementById(id).addEventListener('change', updateConfigurator);
         });
 
-        function sendBriefViaWhatsApp() {
-            const text = encodeURIComponent(buildBriefString());
-            trackPortfolioEvent('send_brief_whatsapp', { system_type: selectedType });
-            window.open(`https://wa.me/923005350786?text=${text}`, '_blank', 'noopener');
-        }
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
 
-        function sendBriefViaEmail() {
-            const subject = encodeURIComponent(`Project Brief: ${selectedType}`);
-            const body = encodeURIComponent(buildBriefString());
-            trackPortfolioEvent('send_brief_email', { system_type: selectedType });
-            window.location.href = `mailto:malikwaheeda24@gmail.com?subject=${subject}&body=${body}`;
-        }
+        // Scroll progress bar
+        window.addEventListener('scroll', () => {
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const pct = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+            document.getElementById('scroll-progress').style.width = `${Math.min(100, Math.max(0, pct))}%`;
+        }, { passive: true });
 
-        function copyBriefText() {
-            const text = buildBriefString();
-            const label = document.getElementById('copy-brief-label');
-
-            function markCopied() {
-                if (label) {
-                    label.textContent = 'Copied to Clipboard';
-                    setTimeout(() => { label.textContent = 'Copy Brief to Clipboard'; }, 1800);
-                }
-            }
-
-            try {
-                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-                    navigator.clipboard.writeText(text).then(markCopied).catch(() => fallbackCopy(text, markCopied));
-                } else {
-                    fallbackCopy(text, markCopied);
-                }
-            } catch (_err) {
-                fallbackCopy(text, markCopied);
-            }
-        }
-
-        function fallbackCopy(text, onDone) {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            try {
-                document.execCommand('copy');
-                onDone();
-            } catch (_e) {
-                if (onDone) onDone();
-            } finally {
-                document.body.removeChild(ta);
-            }
-        }
-
-        updateBriefPreview();
-
-        // Subtle Particle Network Background
-        const canvas = document.getElementById('bg-canvas');
-        if (canvas && typeof canvas.getContext === 'function') {
+        // Subtle Constellation / Particle Canvas
+        (function initCanvas() {
+            const canvas = document.getElementById('bg-canvas');
             const ctx = canvas.getContext('2d');
-            if (ctx) {
-                let width = canvas.width = window.innerWidth;
-                let height = canvas.height = window.innerHeight;
-                const points = Array.from({ length: 34 }, () => ({
+            let width, height, particles;
+
+            const colors = ['rgba(34, 211, 238, 0.35)', 'rgba(52, 211, 153, 0.3)', 'rgba(167, 139, 250, 0.3)'];
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+                const count = Math.min(55, Math.floor((width * height) / 34000));
+                particles = Array.from({ length: count }, (_, i) => ({
                     x: Math.random() * width,
                     y: Math.random() * height,
-                    vx: (Math.random() - 0.5) * 0.35,
-                    vy: (Math.random() - 0.5) * 0.35
+                    vx: (Math.random() - 0.5) * 0.28,
+                    vy: (Math.random() - 0.5) * 0.28,
+                    r: Math.random() * 1.6 + 0.8,
+                    color: colors[i % colors.length]
                 }));
+            }
 
-                window.addEventListener('resize', () => {
-                    width = canvas.width = window.innerWidth;
-                    height = canvas.height = window.innerHeight;
-                });
+            function step() {
+                ctx.clearRect(0, 0, width, height);
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.x < 0 || p.x > width) p.vx *= -1;
+                    if (p.y < 0 || p.y > height) p.vy *= -1;
 
-                function drawCanvas() {
-                    ctx.clearRect(0, 0, width, height);
-                    for (let i = 0; i < points.length; i++) {
-                        const p = points[i];
-                        p.x += p.vx;
-                        p.y += p.vy;
-                        if (p.x < 0 || p.x > width) p.vx *= -1;
-                        if (p.y < 0 || p.y > height) p.vy *= -1;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
 
-                        ctx.fillStyle = 'rgba(34, 211, 238, 0.35)';
-                        ctx.beginPath();
-                        ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
-                        ctx.fill();
-
-                        for (let j = i + 1; j < points.length; j++) {
-                            const q = points[j];
-                            const dist = Math.hypot(p.x - q.x, p.y - q.y);
-                            if (dist < 130) {
-                                ctx.strokeStyle = `rgba(34, 211, 238, ${(1 - dist / 130) * 0.12})`;
-                                ctx.lineWidth = 1;
-                                ctx.beginPath();
-                                ctx.moveTo(p.x, p.y);
-                                ctx.lineTo(q.x, q.y);
-                                ctx.stroke();
-                            }
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const q = particles[j];
+                        const dx = p.x - q.x;
+                        const dy = p.y - q.y;
+                        const dist = Math.hypot(dx, dy);
+                        if (dist < 130) {
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(q.x, q.y);
+                            ctx.strokeStyle = `rgba(148, 163, 184, ${(1 - dist / 130) * 0.08})`;
+                            ctx.lineWidth = 0.7;
+                            ctx.stroke();
                         }
                     }
-                    requestAnimationFrame(drawCanvas);
                 }
-                drawCanvas();
+                requestAnimationFrame(step);
             }
-        }
+
+            window.addEventListener('resize', resize);
+            resize();
+            step();
+        })();
+
+        renderCapabilities();
+        updateConfigurator();
+        lucide.createIcons();
     </script>
 </body>
 </html>
